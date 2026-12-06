@@ -1,5 +1,9 @@
 name: Pipeline
 
+# Every tree is tested once (owner's rule RS261124-4): a pull request run tests the
+# merge ref, the tree main gets, and main changes only through pull requests, so a
+# push to main (a merge) runs no tests. It only publishes (job publish);
+# a manual run still tests.
 on:
   push:
     branches: ["main"]
@@ -13,6 +17,7 @@ env:
 
 jobs:
   test:
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -40,8 +45,8 @@ jobs:
         run: pnpm test
 
   # Builds the production image without pushing it and tests it in a browser,
-  # on pull requests and before every publish, so a broken Dockerfile, nginx.conf
-  # or bundle fails here instead of in the deploy
+  # on pull requests (and manual runs), so a broken Dockerfile, nginx.conf or
+  # bundle fails there instead of in the deploy. Skipped with test on a push.
   docker-build:
     needs: test
     runs-on: ubuntu-latest
@@ -118,8 +123,8 @@ jobs:
           docker logs smoke || true
           docker rm --force smoke || true
 
+  # No needs: the pull request already tested this tree.
   publish:
-    needs: [test, docker-build]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
