@@ -16,7 +16,7 @@
   "license": "GPL-3.0",
   "dependencies": {
     "fuse.js": "^7.5.0",
-    "lucide-react": "^0.503.0",
+    "lucide-react": "^0.577.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^7.18.4"
@@ -44,5 +44,5 @@
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.0.5"
   },
-  "packageManager": "pnpm@10.34.5"
+  "packageManager": "pnpm@10.34.10"
 }
