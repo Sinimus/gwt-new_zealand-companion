@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router';
 import { BookOpen, Map, Trophy, Wrench } from 'lucide-react';
 import AppLayout from './components/layout/AppLayout';
+import ScreenErrorBoundary from './components/layout/ScreenErrorBoundary';
 
 const SetupPage = lazy(() => import('./modules/setup/SetupPage'));
 const CodexPage = lazy(() => import('./modules/codex/CodexPage'));
@@ -43,7 +44,7 @@ function Dashboard() {
     <main className="bg-canvas text-text">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-6 py-16">
         <header className="space-y-4">
-          <p className="text-sm uppercase tracking-[0.3em] text-text/60">GWT:NZ Companion</p>
+          <p className="text-sm tracking-[0.3em] text-text/60 uppercase">GWT:NZ Companion</p>
           <h1 className="text-4xl font-semibold text-text sm:text-5xl">
             Great Western Trail: New Zealand
           </h1>
@@ -68,7 +69,7 @@ function Dashboard() {
                   />
                 </div>
                 <p className="mt-3 text-sm text-text/70">{module.description}</p>
-                <span className="mt-6 inline-flex text-xs uppercase tracking-[0.2em] text-text/60">
+                <span className="mt-6 inline-flex text-xs tracking-[0.2em] text-text/60 uppercase">
                   Enter module
                 </span>
               </Link>
@@ -81,24 +82,28 @@ function Dashboard() {
 }
 
 export default function App() {
+  const location = useLocation();
+
   return (
     <AppLayout>
-      <Suspense
-        fallback={
-          <p className="px-6 py-16 text-center text-sm text-text/60" role="status">
-            Loading…
-          </p>
-        }
-      >
-        <Routes>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/setup" element={<SetupPage />} />
-          <Route path="/codex" element={<CodexPage />} />
-          <Route path="/tools" element={<ToolsPage />} />
-          <Route path="/scoring" element={<ScoringPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Suspense>
+      <ScreenErrorBoundary key={location.pathname}>
+        <Suspense
+          fallback={
+            <p className="px-6 py-16 text-center text-sm text-text/60" role="status">
+              Loading…
+            </p>
+          }
+        >
+          <Routes>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/setup" element={<SetupPage />} />
+            <Route path="/codex" element={<CodexPage />} />
+            <Route path="/tools" element={<ToolsPage />} />
+            <Route path="/scoring" element={<ScoringPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
+      </ScreenErrorBoundary>
     </AppLayout>
   );
 }

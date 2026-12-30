@@ -375,7 +375,7 @@ test('update with the browser cache kept: the old page opens the Codex screen', 
   }
 });
 
-test('update with the browser cache cleared: the old page opens the Codex screen', async ({
+test('update with the browser cache cleared: the old page offers a reload that opens the Codex screen', async ({
   page,
 }) => {
   const label = 'update-cache-cleared';
@@ -389,7 +389,20 @@ test('update with the browser cache cleared: the old page opens the Codex screen
     await session.send('Network.enable');
     await session.send('Network.clearBrowserCache');
     await session.detach();
-    await clickCodex(page);
+    await page.getByRole('link', { name: /^Codex/ }).click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'This screen could not be opened', exact: true }),
+    ).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByRole('button', { name: 'Reload', exact: true })).toBeVisible();
+    const rootHasChildren = await page.evaluate(() => {
+      const root = document.getElementById('root');
+      return root !== null && root.childElementCount > 0;
+    });
+    expect(rootHasChildren).toBe(true);
+    await page.getByRole('button', { name: 'Reload', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Codex', exact: true })).toBeVisible({
+      timeout: 10_000,
+    });
   } finally {
     await reportProbe(page, label, lines, notFound, notFoundStart);
   }
