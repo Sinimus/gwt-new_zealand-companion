@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router';
 import { BookOpen, Map, Trophy, Wrench } from 'lucide-react';
 import AppLayout from './components/layout/AppLayout';
+import ScreenErrorBoundary from './components/layout/ScreenErrorBoundary';
 
 const SetupPage = lazy(() => import('./modules/setup/SetupPage'));
 const CodexPage = lazy(() => import('./modules/codex/CodexPage'));
@@ -81,24 +82,28 @@ function Dashboard() {
 }
 
 export default function App() {
+  const location = useLocation();
+
   return (
     <AppLayout>
-      <Suspense
-        fallback={
-          <p className="px-6 py-16 text-center text-sm text-text/60" role="status">
-            Loading…
-          </p>
-        }
-      >
-        <Routes>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/setup" element={<SetupPage />} />
-          <Route path="/codex" element={<CodexPage />} />
-          <Route path="/tools" element={<ToolsPage />} />
-          <Route path="/scoring" element={<ScoringPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Suspense>
+      <ScreenErrorBoundary key={location.pathname}>
+        <Suspense
+          fallback={
+            <p className="px-6 py-16 text-center text-sm text-text/60" role="status">
+              Loading…
+            </p>
+          }
+        >
+          <Routes>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/setup" element={<SetupPage />} />
+            <Route path="/codex" element={<CodexPage />} />
+            <Route path="/tools" element={<ToolsPage />} />
+            <Route path="/scoring" element={<ScoringPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
+      </ScreenErrorBoundary>
     </AppLayout>
   );
 }
