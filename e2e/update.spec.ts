@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { build, type Plugin } from 'vite';
 
-test.describe.configure({ mode: 'serial', timeout: 90_000 });
+test.describe.configure({ timeout: 90_000 });
 
 const repoRoot = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 
@@ -267,6 +267,7 @@ async function reportProbe(
 }
 
 async function openOldVersion(page: Page): Promise<void> {
+  getSite().setRoot(v1Dir);
   await page.goto(`${getSite().url}/`);
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
